@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>チェックリスト</title>
+<style>
+body { font-family: 'Noto Sans JP', sans-serif; background: #fafafa; margin: 0; padding: 1rem; }
+h1 { font-size: 1.2rem; margin-bottom: 0.6rem; }
+h2 { background: #007bff; color: white; padding: 0.5rem; border-radius: 0.5rem; font-size: 1rem; margin-top: 1rem; }
+.item { background: white; margin: 0.4rem 0; padding: 0.6rem; border-radius: 0.6rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; }
+input[type="checkbox"] { transform: scale(1.4); margin-right: 0.6rem; }
+.label { flex: 1; }
+.note { font-size: 0.9rem; color: #555; }
+#dateInput { margin-bottom: 0.4rem; padding: 0.4rem; border-radius: 0.4rem; border: 1px solid #ccc; }
+.toolbar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 0.6rem; }
+.count { font-weight:700; padding: .3rem .5rem; background:#fff; border:1px solid #e5e7eb; border-radius:.5rem; }
+button { padding: 0.5rem 0.8rem; background: #dc3545; color: #fff; border: none; border-radius: 0.4rem; cursor: pointer; font-size: 0.9rem; }
+button:hover { background: #c82333; }
+</style>
+</head>
+<body>
+<h1>チェックリスト</h1>
+<label>練習日：<input type="date" id="dateInput"></label>
+<div class="toolbar">
+  <span id="counter" class="count">チェック: 0 / 0</span>
+  <button id="clearAll">全てのチェックをクリア</button>
+</div>
+
+<h2>コンボ(8割出来れば合格)</h2>
+<div class="item"><input type="checkbox" id="c1"><label for="c1" class="label">TA→214H3段→8U→近H→TA→214M三段<span class="note"> 中央ノーゲージ</span></label></div>
+<div class="item"><input type="checkbox" id="c2"><label for="c2" class="label">TA→214H3段→U→2H→U→近H→623M<span class="note"> 画面端ノーゲージ</span></label></div>
+<div class="item"><input type="checkbox" id="c3"><label for="c3" class="label">TA→214H3段→U→近H→RS→近H→214H3段→8U→奥義 or 解放奥義<span class="note"> 画面端100%消費</span></label></div>
+
+<h2>立ち回り</h2>
+<div class="item"><input type="checkbox" id="c5"><label for="c5" class="label">遠M or 遠Hをガードさせた後に、L弾までのワンセットができているか</label></div>
+<div class="item"><input type="checkbox" id="c8"><label for="c8" class="label">開幕距離くらいの位置の時、L弾 or M弾を出せているか</label></div>
+<div class="item"><input type="checkbox" id="c6"><label for="c6" class="label">L弾 or M弾がヒットした時だけ、U派生をする意識ができているか<span class="note"> U派生は入れ込まない意識</span></label></div>
+<div class="item"><input type="checkbox" id="c9"><label for="c9" class="label">L弾 or M弾をガードしている相手にダッシュ or DLで詰めれているか</label></div>
+
+<h2>攻め</h2>
+<div class="item"><input type="checkbox" id="c11"><label for="c11" class="label">コンボを締めた後・投げた後に打撃 or 投げで崩しにいけているか<span class="note"> バクステでビビりすぎない</span></label></div>
+<div class="item"><input type="checkbox" id="c13"><label for="c13" class="label">相手を画面端付近まで追い詰めた際、DLや投げ等で攻めることができているか<span class="note"> 有利状況を逃さない</span></label></div>
+
+<h2>守り</h2>
+<div class="item"><input type="checkbox" id="c15"><label for="c15" class="label">相手のコンボの後に、緊急受け身は取れているか</label></div>
+<div class="item"><input type="checkbox" id="c16"><label for="c16" class="label">端に追い詰められたときにガードキャンセル（M＋H）ができているか<span class="note"> BP3つ残して倒されない</span></label></div>
+
+<script>
+(function(){
+const KEY = 'fg_checklist_simple';
+const dateInput = document.getElementById('dateInput');
+const counter = document.getElementById('counter');
+const all = Array.from(document.querySelectorAll('input[type=checkbox]'));
+const clearButton = document.getElementById('clearAll');
+
+function updateCounter(){
+  const total = all.length;
+  const checked = all.filter(cb => cb.checked).length;
+  counter.textContent = `チェック: ${checked} / ${total}`;
+}
+
+function load(){
+  try{
+    const state = JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(state.date) dateInput.value = state.date;
+    if(state.items){
+      all.forEach(cb=>{
+        if(state.items[cb.id]) cb.checked = state.items[cb.id];
+      });
+    }
+  }catch(e){}
+  updateCounter();
+}
+
+function save(){
+  const items={};
+  all.forEach(cb=> items[cb.id]=cb.checked);
+  localStorage.setItem(KEY,JSON.stringify({date:dateInput.value,items}));
+  updateCounter();
+}
+
+all.forEach(cb=>cb.addEventListener('change',save));
+dateInput.addEventListener('change',save);
+
+clearButton.addEventListener('click',()=>{
+  all.forEach(cb=> cb.checked=false);
+  save();
+});
+
+load();
+})();
+</script>
+</body>
+</html>
